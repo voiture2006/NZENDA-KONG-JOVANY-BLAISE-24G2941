@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LibraVerse | Bibliothèque intelligente</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f0e8;
+            color: #2c1810;
+            overflow-x: hidden;
+        }
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: linear-gradient(135deg, #f8f3e9 0%, #efe4d5 100%);
+        }
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.08;
+        }
+        .glass-nav {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 1400px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(20px);
+            border-radius: 60px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            padding: 0.7rem 2rem;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+        .glass-nav.scrolled {
+            top: 0;
+            border-radius: 0 0 30px 30px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.98);
+        }
+        .nav-inner { display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 14px; cursor: pointer; }
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #8B5E3C, #5D3A1A);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: 0 4px 12px rgba(139, 94, 60, 0.3);
+        }
+        .logo-text h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2c1810, #8B5E3C);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 0;
+        }
+        .logo-text span { font-size: 0.65rem; color: #6b5b4e; letter-spacing: 2px; font-weight: 500; }
+        .nav-links { display: flex; gap: 0.3rem; align-items: center; flex-wrap: wrap; }
+        .nav-link {
+            padding: 8px 22px;
+            border-radius: 40px;
+            color: #4a3729;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: linear-gradient(135deg, #8B5E3C, #5D3A1A);
+            color: white;
+        }
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 7rem 2rem 5rem;
+            position: relative;
+        }
+        .hero-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(139, 94, 60, 0.1);
+            border: 1px solid rgba(139, 94, 60, 0.2);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #8B5E3C;
+            margin-bottom: 1.5rem;
+        }
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            font-family: 'Syne', sans-serif;
+            color: #2c1810;
+        }
+        .hero-title .accent { color: #8B5E3C; }
+        .hero-desc {
+            font-size: 1.05rem;
+            color: #5c4b3a;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+        .btn-cyber {
+            padding: 12px 32px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+            font-size: 0.9rem;
+        }
+        .btn-primary-cyber {
+            background: linear-gradient(105deg, #8B5E3C, #5D3A1A);
+            color: white;
+            box-shadow: 0 4px 12px rgba(139, 94, 60, 0.3);
+        }
+        .btn-primary-cyber:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(139, 94, 60, 0.4); }
+        .btn-outline-cyber {
+            background: transparent;
+            border: 1.5px solid #8B5E3C;
+            color: #8B5E3C;
+        }
+        .btn-outline-cyber:hover { background: rgba(139, 94, 60, 0.05); transform: translateY(-2px); }
+        .app-section { display: none; padding-top: 100px; min-height: 100vh; background: #f5f0e8; }
+        .app-section.active { display: block; }
+        .card {
+            background: white;
+            border: 1px solid #e0d5c8;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        }
+        .result-text {
+            background: #faf7f2;
+            border: 1px solid #e0d5c8;
+            border-radius: 12px;
+            padding: 1rem;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+        }
+        .modal-header {
+            border-bottom-color: #e0d5c8;
+            background: #faf7f2;
+        }
+        .form-control, .form-select {
+            background: white;
+            border: 1px solid #e0d5c8;
+            color: #2c1810;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #8B5E3C;
+            box-shadow: 0 0 0 3px rgba(139, 94, 60, 0.1);
+        }
+        .book-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+            height: 100%;
+            cursor: pointer;
+        }
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .rating-stars { color: #f5b342; font-size: 0.9rem; }
+        .footer-commerce {
+            padding: 2.5rem 2rem;
+            background: white;
+            text-align: center;
+            border-top: 1px solid #e0d5c8;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #fff, #faf7f2);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid #e0d5c8;
+        }
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #8B5E3C;
+        }
+        @media (max-width: 768px) {
+            .hero-container { grid-template-columns: 1fr; text-align: center; gap: 2rem; }
+            .hero-title { font-size: 2.2rem; }
+            .glass-nav { width: 95%; padding: 0.5rem 1rem; }
+            .nav-link { padding: 6px 12px; font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="particleCanvas"></canvas>
+<div id="canvas-bg"></div>
+
+<nav class="glass-nav" id="navbar">
+    <div class="nav-inner">
+        <div class="logo" onclick="showAccueil()">
+            <div class="logo-icon">📚</div>
+            <div class="logo-text">
+                <h2>LibraVerse</h2>
+                <span>BIBLIOTHÈQUE INTELLIGENTE</span>
+            </div>
+        </div>
+        <div class="nav-links">
+            <div class="nav-link active" id="nav-accueil" onclick="showAccueil()">Accueil</div>
+            <div class="nav-link" data-bs-toggle="modal" data-bs-target="#livreModal">+ Livre</div>
+            <div class="nav-link" id="nav-catalogue" onclick="showCatalogue()">Catalogue</div>
+            <div class="nav-link" id="nav-dashboard" onclick="showDashboard()">Dashboard</div>
+            <div class="nav-link" id="nav-stats" onclick="showStats()">Statistiques</div>
+        </div>
+    </div>
+</nav>
+
+<!-- PAGE ACCUEIL -->
+<div id="accueil-section">
+    <section class="hero-section">
+        <div class="hero-container">
+            <div class="hero-left">
+                <div class="hero-badge"><i class="bi bi-book-half"></i><span>Gestion intelligente de bibliothèque</span></div>
+                <h1 class="hero-title">Gérez vos <span class="accent">romans</span><br>et découvrez les <span class="accent">préférences</span> de vos lecteurs</h1>
+                <p class="hero-desc">
+                    Système complet de gestion de bibliothèque : catalogue de livres, avis et notations, 
+                    préférences des utilisateurs, recommandations personnalisées et statistiques avancées.
+                </p>
+                <div class="hero-buttons">
+                    <button class="btn-cyber btn-primary-cyber" data-bs-toggle="modal" data-bs-target="#livreModal">
+                        <i class="bi bi-plus-circle"></i> Ajouter un livre
+                    </button>
+                    <button class="btn-cyber btn-outline-cyber" onclick="showCatalogue()">
+                        <i class="bi bi-search"></i> Explorer le catalogue
+                    </button>
+                </div>
+                <div class="row mt-4 g-3" id="hero-stats">
+                    <div class="col-4">
+                        <div class="stat-number" id="hero-total-livres">—</div>
+                        <div class="stat-label text-muted">Livres</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-number" id="hero-total-avis">—</div>
+                        <div class="stat-label text-muted">Avis</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-number" id="hero-note-moyenne">—</div>
+                        <div class="stat-label text-muted">Note moyenne</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-right">
+                <div class="bg-light rounded-4 p-4 shadow-sm" style="background: white!important;">
+                    <h5 class="mb-3"><i class="bi bi-stars"></i> Derniers avis</h5>
+                    <div id="derniers-avis-container" class="small">
+                        <p class="text-muted">Chargement...</p>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <span><i class="bi bi-heart-fill text-danger"></i> <span id="genre-pref">—</span></span>
+                        <span><i class="bi bi-people"></i> <span id="nb-lecteurs">—</span> lecteurs</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section style="padding: 3rem 2rem; background: white; border-radius: 40px 40px 0 0;">
+        <div class="container">
+            <div class="text-center mb-5">
+                <div style="background: rgba(139,94,60,0.1); display: inline-block; padding: 0.3rem 1.2rem; border-radius: 50px;">✨ Fonctionnalités avancées</div>
+                <h2 style="font-family: 'Syne', sans-serif;">Machine Learning & Data Science</h2>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card p-4 h-100 border-0 shadow-sm">
+                        <div class="mb-3"><i class="bi bi-diagram-3 fs-1" style="color:#8B5E3C;"></i></div>
+                        <h5>Matrice de corrélation</h5>
+                        <p>Visualisation des relations entre toutes les variables (pages, année, note, avis).</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card p-4 h-100 border-0 shadow-sm">
+                        <div class="mb-3"><i class="bi bi-tree fs-1" style="color:#8B5E3C;"></i></div>
+                        <h5>Classification supervisée</h5>
+                        <p>Random Forest pour prédire la popularité des livres selon leurs caractéristiques.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card p-4 h-100 border-0 shadow-sm">
+                        <div class="mb-3"><i class="bi bi-diagram-2 fs-1" style="color:#8B5E3C;"></i></div>
+                        <h5>Réduction dimensionnelle</h5>
+                        <p>ACP (Analyse en Composantes Principales) pour visualiser les livres dans un espace 2D.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer-commerce">
+        <div class="d-flex justify-content-center gap-4 mb-3 flex-wrap">
+            <a onclick="showAccueil()" style="cursor:pointer; text-decoration:none; color:#6b5b4e;">Accueil</a>
+            <a onclick="showCatalogue()" style="cursor:pointer; text-decoration:none; color:#6b5b4e;">Catalogue</a>
+            <a onclick="showDashboard()" style="cursor:pointer; text-decoration:none; color:#6b5b4e;">Dashboard</a>
+            <a onclick="showStats()" style="cursor:pointer; text-decoration:none; color:#6b5b4e;">Statistiques</a>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2025 LibraVerse · Bibliothèque intelligente · Data Science & Machine Learning</p>
+        </div>
+    </footer>
+</div>
+
+<!-- SECTION DASHBOARD -->
+<div id="section-dashboard" class="app-section">
+    <div class="container py-4">
+        <h2 class="fw-bold mb-4" style="color:#8B5E3C;">📊 Dashboard - Data Science & Machine Learning</h2>
+        
+        <!-- Cartes statistiques -->
+        <div class="row g-4 mb-4" id="dashboard-cards">
+            <div class="col-md-3"><div class="stat-card"><h3 id="dash-total-livres" class="stat-number">-</h3><span class="text-muted">Total Livres</span></div></div>
+            <div class="col-md-3"><div class="stat-card"><h3 id="dash-disponibles" class="stat-number">-</h3><span class="text-muted">Disponibles</span></div></div>
+            <div class="col-md-3"><div class="stat-card"><h3 id="dash-empruntes" class="stat-number">-</h3><span class="text-muted">Empruntés</span></div></div>
+            <div class="col-md-3"><div class="stat-card"><h3 id="dash-note-moyenne" class="stat-number">-</h3><span class="text-muted">Note moyenne</span></div></div>
+        </div>
+        
+        <!-- 1. MATRICE DE CORRÉLATION -->
+        <div class="card p-3 mb-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-diagram-3"></i> 🔗 Matrice de corrélation (Pearson)</h5>
+            <p class="small text-muted">Mesure des relations linéaires entre les variables numériques des livres</p>
+            <div id="correlationMatrix" style="height: 500px;"></div>
+            <div id="correlationInterpretation" class="result-text mt-3 small"></div>
+        </div>
+        
+        <!-- 2. RÉGRESSION LINÉAIRE -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="card p-3">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-graph-up"></i> 📈 Régression Linéaire Simple</h5>
+                    <p class="small text-muted">Relation: Nombre de pages ↔ Note moyenne</p>
+                    <div id="regressionSimplePlot" style="height: 350px;"></div>
+                    <div id="regressionSimpleResult" class="result-text mt-3 small"></div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card p-3">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-diagram-3"></i> 📊 Régression Linéaire Multiple</h5>
+                    <p class="small text-muted">Prédiction: note = f(pages, année, nb_avis)</p>
+                    <div id="regressionMultiplePlot" style="height: 350px;"></div>
+                    <div id="regressionMultipleResult" class="result-text mt-3 small"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 3. CLASSIFICATION SUPERVISÉE (Random Forest) -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="card p-3">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-tree"></i> 🌳 Classification Supervisée - Random Forest</h5>
+                    <p class="small text-muted">Prédiction de la popularité du livre (bonne note = 4★+)</p>
+                    <button class="btn btn-primary mb-3" onclick="runRandomForest()" style="background:#8B5E3C; border:none;">
+                        <i class="bi bi-play-fill"></i> Entraîner le modèle
+                    </button>
+                    <div id="classificationResult" class="result-text"></div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card p-3">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-diagram-2"></i> 🔄 Classification Non Supervisée - DBSCAN</h5>
+                    <p class="small text-muted">Clustering des livres sans nombre de clusters prédéfini</p>
+                    <button class="btn btn-primary mb-3" onclick="runDBSCAN()" style="background:#8B5E3C; border:none;">
+                        <i class="bi bi-play-fill"></i> Exécuter DBSCAN
+                    </button>
+                    <div id="dbscanPlot" style="height: 300px;"></div>
+                    <div id="dbscanResult" class="result-text mt-2 small"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 4. RÉDUCTION DE DIMENSIONNALITÉ (ACP) -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-12">
+                <div class="card p-3">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-grid-3x3-gap-fill"></i> 📐 Réduction dimensionnelle - Analyse en Composantes Principales (ACP)</h5>
+                    <p class="small text-muted">Projection des livres dans un espace 2D pour visualiser les similarités</p>
+                    <button class="btn btn-primary mb-3" onclick="runPCA()" style="background:#8B5E3C; border:none;">
+                        <i class="bi bi-play-fill"></i> Calculer l'ACP
+                    </button>
+                    <div id="pcaPlot" style="height: 450px;"></div>
+                    <div id="pcaResult" class="result-text mt-3 small"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 5. K-MEANS CLUSTERING -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-12">
+                <div class="card p-3">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-diagram-2"></i> 🧩 K-means Clustering</h5>
+                    <p class="small text-muted">Segmentation des livres selon pages et note</p>
+                    <div class="row">
+                        <div class="col-md-3"><label>K (clusters)</label><input type="number" id="kValue" class="form-control" value="3" min="2" max="6"></div>
+                        <div class="col-md-3"><button class="btn btn-primary mt-4" onclick="runKMeans()" style="background:#8B5E3C;">Exécuter K-means</button></div>
+                    </div>
+                    <div id="kmeansPlot" style="height: 400px; margin-top: 15px;"></div>
+                    <div id="kmeansResult" class="result-text mt-2"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Distribution des notes -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-12">
+                <div class="card p-3">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart"></i> Distribution des notes</h5>
+                    <div id="dashNotesChart" style="height: 350px;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-4">
+            <button class="btn btn-warning" onclick="initDemoData()">🎲 Charger données démo</button>
+            <button class="btn btn-danger ms-2" onclick="resetAllData()">🔄 Réinitialiser</button>
+        </div>
+    </div>
+</div>
+
+<!-- SECTION CATALOGUE -->
+<div id="section-catalogue" class="app-section">
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+            <h2 class="fw-bold" style="color:#8B5E3C;">📖 Catalogue des livres</h2>
+            <div class="d-flex gap-2">
+                <input type="text" id="searchInput" class="form-control" placeholder="Rechercher..." style="width: 250px;">
+                <select id="genreFilter" class="form-select" style="width: 150px;">
+                    <option value="all">Tous les genres</option>
+                    <option value="roman">Roman</option><option value="policier">Policier</option>
+                    <option value="science-fiction">Science-Fiction</option><option value="fantasy">Fantasy</option>
+                    <option value="thriller">Thriller</option><option value="aventure">Aventure</option>
+                </select>
+                <button class="btn" style="background:#8B5E3C; color:white;" onclick="searchBooks()"><i class="bi bi-search"></i></button>
+            </div>
+        </div>
+        <div id="catalogueContainer" class="row g-4"><div class="text-center py-5">Chargement...</div></div>
+    </div>
+</div>
+
+<!-- SECTION STATISTIQUES -->
+<div id="section-statistiques" class="app-section">
+    <div class="container py-4">
+        <h2 class="fw-bold mb-4 text-center" style="color:#8B5E3C;">📊 Statistiques approfondies</h2>
+        <div class="row g-4">
+            <div class="col-md-6"><div class="card p-3"><h5 class="fw-bold mb-3"><i class="bi bi-heart"></i> Genres préférés</h5><div id="genresPrefBar" style="height: 400px;"></div></div></div>
+            <div class="col-md-6"><div class="card p-3"><h5 class="fw-bold mb-3"><i class="bi bi-robot"></i> Recommandations IA</h5><div class="mb-3"><input type="text" id="recommandationUser" class="form-control" placeholder="Nom du lecteur"><button class="btn btn-primary mt-2" onclick="getRecommendations()" style="background:#8B5E3C;">Obtenir recommandations</button></div><div id="recommendationsResult" class="result-text" style="max-height: 350px; overflow-y: auto;"></div></div></div>
+            <div class="col-md-12"><div class="card p-3"><h5 class="fw-bold mb-3"><i class="bi bi-info-circle"></i> Détail par genre</h5><div id="statsDetailsContainer"></div></div></div>
+        </div>
+        <div class="text-center mt-4"><a href="/api/export/livres" class="btn btn-success me-2">📥 Export CSV</a><a href="/api/export/avis" class="btn btn-info">💬 Export avis</a></div>
+    </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal fade" id="livreModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">📖 Ajouter un livre</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="livreFormModal"><div class="row g-3"><div class="col-md-6"><label>Titre</label><input type="text" class="form-control" id="titreModal" required></div><div class="col-md-6"><label>Auteur</label><input type="text" class="form-control" id="auteurModal" required></div><div class="col-md-4"><label>Genre</label><select class="form-select" id="genreModal"><option>roman</option><option>policier</option><option>science-fiction</option><option>fantasy</option><option>thriller</option><option>aventure</option></select></div><div class="col-md-4"><label>Année</label><input type="number" class="form-control" id="anneeModal" value="2024"></div><div class="col-md-4"><label>Pages</label><input type="number" class="form-control" id="pagesModal" value="200"></div><div class="col-md-6"><label>Éditeur</label><input type="text" class="form-control" id="editeurModal"></div><div class="col-md-6"><label>ISBN</label><input type="text" class="form-control" id="isbnModal"></div><div class="col-md-4"><label>Exemplaires</label><input type="number" class="form-control" id="exemplairesModal" value="1"></div><div class="col-md-8"><label>Résumé</label><textarea class="form-control" id="resumeModal" rows="2"></textarea></div></div><button type="submit" class="btn w-100 mt-4" style="background:#8B5E3C; color:white;">💾 Ajouter</button></form></div></div></div></div>
+
+<div class="modal fade" id="avisModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">⭐ Donner mon avis</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="avisForm"><input type="hidden" id="avisLivreId"><input type="hidden" id="avisLivreTitre"><div class="mb-3"><label>Nom</label><input type="text" class="form-control" id="avisUtilisateur"></div><div class="mb-3"><label>Note (0-5)</label><input type="number" class="form-control" id="avisNote" min="0" max="5" step="0.5" required></div><div class="mb-3"><label>Commentaire</label><textarea class="form-control" id="avisCommentaire" rows="3"></textarea></div><button type="submit" class="btn w-100" style="background:#8B5E3C; color:white;">Envoyer</button></form></div></div></div></div>
+
+<div class="modal fade" id="preferencesModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">⭐ Mes préférences</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="preferencesForm"><div class="mb-3"><label>Nom</label><input type="text" class="form-control" id="prefUtilisateur" required></div><div class="mb-3"><label>Genre préféré</label><select class="form-select" id="prefGenre"><option>roman</option><option>policier</option><option>science-fiction</option><option>fantasy</option><option>thriller</option><option>aventure</option></select></div><div class="mb-3"><label>Auteur préféré</label><input type="text" class="form-control" id="prefAuteur"></div><button type="submit" class="btn w-100" style="background:#8B5E3C; color:white;">Enregistrer</button></form></div></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // PARTICLES
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    let particles = [];
+    for (let i = 0; i < 60; i++) {
+        particles.push({x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+            radius: Math.random() * 1.5 + 0.5, vx: (Math.random() - 0.5) * 0.2,
+            vy: (Math.random() - 0.5) * 0.2, alpha: Math.random() * 0.12 + 0.03});
+    }
+    function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let p of particles) {
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(139, 94, 60, ${p.alpha})`; ctx.fill();
+            p.x += p.vx; p.y += p.vy;
+            if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0;
+            if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0;
+        }
+        requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+    window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+
+    window.addEventListener('scroll', () => {
+        const navbar = document.getElementById('navbar');
+        if (window.scrollY > 50) navbar.classList.add('scrolled');
+        else navbar.classList.remove('scrolled');
+    });
+
+    let catalogueLoaded = false, statsLoaded = false, dashboardLoaded = false;
+
+    function hideAllSections() {
+        document.getElementById('accueil-section').style.display = 'none';
+        document.querySelectorAll('.app-section').forEach(el => el.style.display = 'none');
+    }
+    function showAccueil() { hideAllSections(); document.getElementById('accueil-section').style.display = 'block'; document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active')); document.getElementById('nav-accueil').classList.add('active'); loadAccueilData(); window.scrollTo({ top: 0 }); }
+    function showCatalogue() { hideAllSections(); document.getElementById('section-catalogue').style.display = 'block'; document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active')); document.getElementById('nav-catalogue').classList.add('active'); if (!catalogueLoaded) { loadCatalogue(); catalogueLoaded = true; } }
+    function showDashboard() { hideAllSections(); document.getElementById('section-dashboard').style.display = 'block'; document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active')); document.getElementById('nav-dashboard').classList.add('active'); if (!dashboardLoaded) { loadDashboard(); dashboardLoaded = true; } }
+    function showStats() { hideAllSections(); document.getElementById('section-statistiques').style.display = 'block'; document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active')); document.getElementById('nav-stats').classList.add('active'); if (!statsLoaded) { loadStats(); statsLoaded = true; } }
+
+    async function loadAccueilData() {
+        try {
+            const resp = await fetch('/api/stats/bibliotheque');
+            const stats = await resp.json();
+            document.getElementById('hero-total-livres').textContent = stats.total_livres || 0;
+            document.getElementById('hero-total-avis').textContent = stats.total_avis || 0;
+            document.getElementById('hero-note-moyenne').textContent = stats.note_moyenne_globale || 0;
+            document.getElementById('genre-pref').innerHTML = Object.keys(stats.genres_preferes || {}).slice(0,2).join(', ') || '—';
+            document.getElementById('nb-lecteurs').textContent = stats.total_utilisateurs || 0;
+            const avisResp = await fetch('/api/avis');
+            const avis = await avisResp.json();
+            const derniersAvis = avis.slice(-3).reverse();
+            document.getElementById('derniers-avis-container').innerHTML = derniersAvis.map(a => `<div class="mb-2"><strong>${a.utilisateur || 'Anonyme'}</strong> ★${a.note}<br><small>"${(a.commentaire || '').substring(0, 60)}"</small></div>`).join('') || '<p class="text-muted">Aucun avis</p>';
+        } catch(e) { console.error(e); }
+    }
+
+    async function loadDashboard() {
+        try {
+            const statsResp = await fetch('/api/stats/bibliotheque');
+            const stats = await statsResp.json();
+            document.getElementById('dash-total-livres').textContent = stats.total_livres || 0;
+            document.getElementById('dash-disponibles').textContent = stats.livres_disponibles || 0;
+            document.getElementById('dash-empruntes').textContent = stats.livres_empruntes || 0;
+            document.getElementById('dash-note-moyenne').textContent = stats.note_moyenne_globale || 0;
+            
+            // Distribution des notes
+            const avisResp = await fetch('/api/avis');
+            const avis = await avisResp.json();
+            const notesCount = {1:0,2:0,3:0,4:0,5:0};
+            avis.forEach(a => { const note = Math.floor(a.note); if(notesCount[note]) notesCount[note]++; else if(note === 0) notesCount[1]++; });
+            Plotly.newPlot('dashNotesChart', [{x:['1★','2★','3★','4★','5★'], y:[notesCount[1],notesCount[2],notesCount[3],notesCount[4],notesCount[5]], type:'bar', marker:{color:'#8B5E3C'}}], {height:350});
+            
+            // Charger toutes les analyses
+            await loadCorrelationMatrix();
+            await loadRegressionSimple();
+            await loadRegressionMultiple();
+        } catch(e) { console.error(e); }
+    }
+    
+    // 1. MATRICE DE CORRÉLATION
+    async function loadCorrelationMatrix() {
+        try {
+            const livresResp = await fetch('/api/livres');
+            const livres = await livresResp.json();
+            const livresAvecNotes = livres.filter(l => l.nb_avis > 0 && l.note_moyenne > 0);
+            
+            if(livresAvecNotes.length < 3) {
+                document.getElementById('correlationMatrix').innerHTML = '<p class="text-muted text-center pt-5">Ajoutez des livres avec avis</p>';
+                return;
+            }
+            
+            // Variables: pages, année, nb_avis, note_moyenne, exemplaires
+            const variables = ['pages', 'année', 'nb_avis', 'note', 'exemplaires'];
+            const data = livresAvecNotes.map(l => ({
+                pages: l.nb_pages,
+                annee: l.annee_publication,
+                nb_avis: l.nb_avis,
+                note: l.note_moyenne,
+                exemplaires: l.exemplaires
+            }));
+            
+            // Calcul matrice de corrélation
+            const n = data.length;
+            const corrMatrix = [];
+            for(let i = 0; i < variables.length; i++) {
+                corrMatrix[i] = [];
+                for(let j = 0; j < variables.length; j++) {
+                    if(i === j) { corrMatrix[i][j] = 1; continue; }
+                    const x = data.map(d => d[variables[i]]);
+                    const y = data.map(d => d[variables[j]]);
+                    const meanX = x.reduce((a,b)=>a+b,0)/n;
+                    const meanY = y.reduce((a,b)=>a+b,0)/n;
+                    let num=0, denX=0, denY=0;
+                    for(let k=0;k<n;k++){
+                        num += (x[k]-meanX)*(y[k]-meanY);
+                        denX += Math.pow(x[k]-meanX,2);
+                        denY += Math.pow(y[k]-meanY,2);
+                    }
+                    corrMatrix[i][j] = num / Math.sqrt(denX * denY);
+                }
+            }
+            
+            const trace = {z: corrMatrix, x: variables, y: variables, type: 'heatmap', colorscale: 'RdBu', zmin: -1, zmax: 1, text: corrMatrix.map(row => row.map(v => v.toFixed(2))), hoverinfo: 'text'};
+            Plotly.newPlot('correlationMatrix', [trace], {height: 500, title: 'Matrice des corrélations de Pearson', xaxis: {title: ''}, yaxis: {title: ''}});
+            
+            // Interprétation
+            const noteCorrPages = corrMatrix[3][0].toFixed(3);
+            const noteCorrAvis = corrMatrix[3][2].toFixed(3);
+            document.getElementById('correlationInterpretation').innerHTML = `
+                <strong>📊 Interprétation de la matrice:</strong><br>
+                • Corrélation note ↔ pages: <strong>${noteCorrPages}</strong> ${noteCorrPages > 0.5 ? '(corrélation positive modérée)' : noteCorrPages > 0 ? '(faible corrélation positive)' : '(corrélation négative)'}<br>
+                • Corrélation note ↔ nb_avis: <strong>${noteCorrAvis}</strong> ${noteCorrAvis > 0.7 ? '(forte corrélation positive)' : noteCorrAvis > 0.4 ? '(corrélation positive modérée)' : '(faible corrélation)'}<br>
+                • Les valeurs proches de 1 indiquent une forte corrélation positive, proches de -1 une corrélation négative.
+            `;
+        } catch(e) { console.error(e); }
+    }
+    
+    // 2. RÉGRESSION LINÉAIRE SIMPLE
+    async function loadRegressionSimple() {
+        try {
+            const livresResp = await fetch('/api/livres');
+            const livres = await livresResp.json();
+            const livresAvecNotes = livres.filter(l => l.nb_avis > 0 && l.note_moyenne > 0);
+            if(livresAvecNotes.length < 2) { document.getElementById('regressionSimplePlot').innerHTML = '<p class="text-muted text-center pt-5">Ajoutez des avis</p>'; return; }
+            
+            const x = livresAvecNotes.map(l => l.nb_pages);
+            const y = livresAvecNotes.map(l => l.note_moyenne);
+            const n = x.length;
+            let sumX=0,sumY=0,sumXY=0,sumX2=0,sumY2=0;
+            for(let i=0;i<n;i++){ sumX+=x[i]; sumY+=y[i]; sumXY+=x[i]*y[i]; sumX2+=x[i]*x[i]; sumY2+=y[i]*y[i]; }
+            const slope = (n*sumXY - sumX*sumY)/(n*sumX2 - sumX*sumX);
+            const intercept = (sumY - slope*sumX)/n;
+            const r2 = Math.pow((n*sumXY - sumX*sumY)/Math.sqrt((n*sumX2 - sumX*sumX)*(n*sumY2 - sumY*sumY)),2);
+            
+            const xMin = Math.min(...x), xMax = Math.max(...x);
+            Plotly.newPlot('regressionSimplePlot', [
+                {x, y, mode:'markers', name:'Livres', marker:{color:'#8B5E3C', size:12}},
+                {x:[xMin,xMax], y:[slope*xMin+intercept, slope*xMax+intercept], mode:'lines', name:`Régression (R²=${r2.toFixed(3)})`, line:{color:'#f5b342', width:3}}
+            ], {title:'Note ~ Pages', xaxis:{title:'Nombre de pages'}, yaxis:{title:'Note moyenne', range:[0,5.5]}, height:350});
+            
+            document.getElementById('regressionSimpleResult').innerHTML = `<strong>📐 Équation:</strong> Note = ${slope.toFixed(4)}×Pages + ${intercept.toFixed(2)}<br><strong>📊 R²:</strong> ${r2.toFixed(4)}<br><strong>🔍:</strong> ${slope>0 ? 'Plus de pages → meilleure note' : 'Moins de pages → meilleure note'}`;
+        } catch(e) { console.error(e); }
+    }
+    
+    // 3. RÉGRESSION MULTIPLE
+    async function loadRegressionMultiple() {
+        try {
+            const livresResp = await fetch('/api/livres');
+            const livres = await livresResp.json();
+            const livresAvecNotes = livres.filter(l => l.nb_avis > 0 && l.note_moyenne > 0);
+            if(livresAvecNotes.length < 3) { document.getElementById('regressionMultiplePlot').innerHTML = '<p class="text-muted text-center pt-5">Ajoutez des avis</p>'; return; }
+            
+            const y = livresAvecNotes.map(l => l.note_moyenne);
+            const x1 = livresAvecNotes.map(l => l.nb_pages);
+            const x2 = livresAvecNotes.map(l => l.annee_publication);
+            const x3 = livresAvecNotes.map(l => l.nb_avis);
+            
+            function normalize(arr) { const mean=arr.reduce((a,b)=>a+b,0)/arr.length; const std=Math.sqrt(arr.reduce((a,b)=>a+Math.pow(b-mean,2),0)/arr.length); return arr.map(v=>(v-mean)/(std||1)); }
+            const x1n=normalize(x1), x2n=normalize(x2), x3n=normalize(x3);
+            
+            let b0=0,b1=0,b2=0,b3=0;
+            const lr=0.01, iter=1500, n=y.length;
+            for(let it=0;it<iter;it++){
+                let g0=0,g1=0,g2=0,g3=0;
+                for(let i=0;i<n;i++){ const pred=b0+b1*x1n[i]+b2*x2n[i]+b3*x3n[i]; const err=pred-y[i]; g0+=err; g1+=err*x1n[i]; g2+=err*x2n[i]; g3+=err*x3n[i]; }
+                b0-=lr*g0/n; b1-=lr*g1/n; b2-=lr*g2/n; b3-=lr*g3/n;
+            }
+            let ssRes=0, ssTot=0; const meanY=y.reduce((a,b)=>a+b,0)/n;
+            const predictions = [];
+            for(let i=0;i<n;i++){ const pred=b0+b1*x1n[i]+b2*x2n[i]+b3*x3n[i]; predictions.push(pred); ssRes+=Math.pow(pred-y[i],2); ssTot+=Math.pow(y[i]-meanY,2); }
+            const r2 = 1-ssRes/ssTot;
+            
+            Plotly.newPlot('regressionMultiplePlot', [
+                {x:y, y:y, mode:'markers', name:'Réel', marker:{color:'#8B5E3C', size:10}},
+                {x:y, y:predictions, mode:'markers', name:'Prédit', marker:{color:'#f5b342', size:10, symbol:'x'}},
+                {x:[Math.min(...y),Math.max(...y)], y:[Math.min(...y),Math.max(...y)], mode:'lines', name:'Parfait', line:{color:'red', dash:'dash'}}
+            ], {title:'Prédiction note (pages+année+avis)', xaxis:{title:'Note réelle'}, yaxis:{title:'Note prédite'}, height:350});
+            
+            document.getElementById('regressionMultipleResult').innerHTML = `<strong>📐 R² multiple:</strong> ${r2.toFixed(4)}<br><strong>📈 Performance:</strong> ${r2>0.7?'Excellent':r2>0.5?'Bon':'Moyen/faible'}<br><strong>🎯 Le modèle explique ${(r2*100).toFixed(1)}% de la variance des notes</strong>`;
+        } catch(e) { console.error(e); }
+    }
+    
+    // 4. RANDOM FOREST (Classification supervisée)
+    window.runRandomForest = async function() {
+        try {
+            const livresResp = await fetch('/api/livres');
+            const livres = await livresResp.json();
+            const livresAvecNotes = livres.filter(l => l.nb_avis > 0 && l.note_moyenne > 0);
+            if(livresAvecNotes.length < 5) { document.getElementById('classificationResult').innerHTML = '❌ Pas assez de données (minimum 5 livres avec avis)'; return; }
+            
+            // Variable cible: populaire si note >= 4
+            const y = livresAvecNotes.map(l => l.note_moyenne >= 4 ? 1 : 0);
+            const X = livresAvecNotes.map(l => [l.nb_pages, l.annee_publication, l.nb_avis, l.exemplaires]);
+            
+            // Normalisation
+            const means = [], stds = [];
+            for(let j=0; j<4; j++) {
+                const col = X.map(row => row[j]);
+                const mean = col.reduce((a,b)=>a+b,0)/col.length;
+                const std = Math.sqrt(col.reduce((a,b)=>a+Math.pow(b-mean,2),0)/col.length);
+                means.push(mean); stds.push(std);
+                for(let i=0; i<X.length; i++) X[i][j] = (X[i][j] - mean) / (std || 1);
+            }
+            
+            // Split 70/30
+            const splitIdx = Math.floor(X.length * 0.7);
+            const Xtrain = X.slice(0,splitIdx), ytrain = y.slice(0,splitIdx);
+            const Xtest = X.slice(splitIdx), ytest = y.slice(splitIdx);
+            
+            // Random Forest simplifié (3 arbres)
+            function simpleTree(X, y, depth=0, maxDepth=5) {
+                if(depth >= maxDepth || new Set(y).size === 1 || X.length < 3) {
+                    const pred = y.reduce((a,b)=>a+b,0)/y.length;
+                    return {isLeaf: true, pred: pred >= 0.5 ? 1 : 0, prob: pred};
+                }
+                const best = findBestSplit(X, y);
+                if(!best) return {isLeaf: true, pred: y.reduce((a,b)=>a+b,0)/y.length >= 0.5 ? 1 : 0, prob: y.reduce((a,b)=>a+b,0)/y.length};
+                const leftIdx = [], rightIdx = [];
+                for(let i=0; i<X.length; i++) {
+                    if(X[i][best.feature] <= best.threshold) leftIdx.push(i);
+                    else rightIdx.push(i);
+                }
+                if(leftIdx.length === 0 || rightIdx.length === 0) return {isLeaf: true, pred: y.reduce((a,b)=>a+b,0)/y.length >= 0.5 ? 1 : 0, prob: y.reduce((a,b)=>a+b,0)/y.length};
+                const leftX = leftIdx.map(i => X[i]), leftY = leftIdx.map(i => y[i]);
+                const rightX = rightIdx.map(i => X[i]), rightY = rightIdx.map(i => y[i]);
+                return {isLeaf: false, feature: best.feature, threshold: best.threshold, left: simpleTree(leftX, leftY, depth+1, maxDepth), right: simpleTree(rightX, rightY, depth+1, maxDepth)};
+            }
+            
+            function findBestSplit(X, y) {
+                let bestGini = 1, bestFeature = null, bestThreshold = null;
+                for(let f=0; f<X[0].length; f++) {
+                    const values = X.map(row => row[f]).sort((a,b)=>a-b);
+                    for(let t of values.slice(1)) {
+                        let leftY = [], rightY = [];
+                        for(let i=0; i<X.length; i++) {
+                            if(X[i][f] <= t) leftY.push(y[i]);
+                            else rightY.push(y[i]);
+                        }
+                        if(leftY.length === 0 || rightY.length === 0) continue;
+                        const gini = (leftY.length/X.length) * giniImpurity(leftY) + (rightY.length/X.length) * giniImpurity(rightY);
+                        if(gini < bestGini) { bestGini = gini; bestFeature = f; bestThreshold = t; }
+                    }
+                }
+                return bestFeature !== null ? {feature: bestFeature, threshold: bestThreshold} : null;
+            }
+            
+            function giniImpurity(y) {
+                const counts = y.reduce((acc,val)=>{acc[val]=(acc[val]||0)+1; return acc;}, {});
+                let impurity = 1;
+                for(let val in counts) impurity -= Math.pow(counts[val]/y.length, 2);
+                return impurity;
+            }
+            
+            function predictTree(tree, sample) {
+                if(tree.isLeaf) return tree.pred;
+                if(sample[tree.feature] <= tree.threshold) return predictTree(tree.left, sample);
+                else return predictTree(tree.right, sample);
+            }
+            
+            // Forêt de 3 arbres avec bagging
+            const trees = [];
+            for(let t=0; t<3; t++) {
+                const bootstrapIdx = [];
+                for(let i=0; i<Xtrain.length; i++) bootstrapIdx.push(Math.floor(Math.random() * Xtrain.length));
+                const bootstrapX = bootstrapIdx.map(i => [...Xtrain[i]]);
+                const bootstrapY = bootstrapIdx.map(i => ytrain[i]);
+                trees.push(simpleTree(bootstrapX, bootstrapY));
+            }
+            
+            // Prédictions
+            let correct = 0;
+            for(let i=0; i<Xtest.length; i++) {
+                const preds = trees.map(t => predictTree(t, Xtest[i]));
+                const pred = preds.reduce((a,b)=>a+b,0) / preds.length >= 0.5 ? 1 : 0;
+                if(pred === ytest[i]) correct++;
+            }
+            const accuracy = correct / Xtest.length;
+            
+            document.getElementById('classificationResult').innerHTML = `
+                <strong>🌳 Random Forest - Classification binaire (populaire = note ≥ 4★)</strong><br>
+                📊 Précision du modèle: <strong>${(accuracy*100).toFixed(1)}%</strong><br>
+                📈 Taille du dataset: ${X.length} livres (${Xtrain.length} train, ${Xtest.length} test)<br>
+                🔍 ${accuracy > 0.7 ? '✅ Bon modèle prédictif' : accuracy > 0.5 ? '⚠️ Modèle moyen' : '❌ Modèle à améliorer'}<br>
+                🎯 Variables utilisées: pages, année, nb_avis, exemplaires
+            `;
+        } catch(e) { console.error(e); document.getElementById('classificationResult').innerHTML = '❌ Erreur: ' + e.message; }
+    };
+    
+    // 5. DBSCAN (Classification non supervisée)
+    window.runDBSCAN = async function() {
+        try {
+            const livresResp = await fetch('/api/livres');
+            const livres = await livresResp.json();
+            const livresAvecNotes = livres.filter(l => l.nb_avis > 0 && l.note_moyenne > 0);
+            if(livresAvecNotes.length < 5) { document.getElementById('dbscanResult').innerHTML = '❌ Pas assez de données'; return; }
+            
+            const points = livresAvecNotes.map(l => [l.nb_pages, l.note_moyenne]);
+            
+            // Normalisation
+            const means = [points.reduce((a,b)=>a+b[0],0)/points.length, points.reduce((a,b)=>a+b[1],0)/points.length];
+            const stds = [Math.sqrt(points.reduce((a,b)=>a+Math.pow(b[0]-means[0],2),0)/points.length), Math.sqrt(points.reduce((a,b)=>a+Math.pow(b[1]-means[1],2),0)/points.length)];
+            const normalized = points.map(p => [(p[0]-means[0])/(stds[0]||1), (p[1]-means[1])/(stds[1]||1)]);
+            
+            // DBSCAN
+            const eps = 0.5, minPts = 2;
+            const labels = new Array(normalized.length).fill(-1);
+            let clusterId = 0;
+            
+            function distance(a,b) { return Math.hypot(a[0]-b[0], a[1]-b[1]); }
+            
+            function regionQuery(idx) {
+                const neighbors = [];
+                for(let i=0; i<normalized.length; i++) {
+                    if(distance(normalized[idx], normalized[i]) <= eps) neighbors.push(i);
+                }
+                return neighbors;
+            }
+            
+            function expandCluster(idx, neighbors) {
+                labels[idx] = clusterId;
+                let i = 0;
+                while(i < neighbors.length) {
+                    const curr = neighbors[i];
+                    if(labels[curr] === -1) {
+                        labels[curr] = clusterId;
+                        const currNeighbors = regionQuery(curr);
+                        if(currNeighbors.length >= minPts) {
+                            for(let n of currNeighbors) {
+                                if(!neighbors.includes(n)) neighbors.push(n);
+                            }
+                        }
+                    }
+                    i++;
+                }
+            }
+            
+            for(let i=0; i<normalized.length; i++) {
+                if(labels[i] !== -1) continue;
+                const neighbors = regionQuery(i);
+                if(neighbors.length < minPts) labels[i] = -1;
+                else { expandCluster(i, neighbors); clusterId++; }
+            }
+            
+            const colors = ['#8B5E3C', '#A0784C', '#B89264', '#D0A880', '#E8BC9C', '#FFD0B0'];
+            const traces = [];
+            for(let c=0; c<clusterId; c++) {
+                const clusterPoints = points.filter((_,i) => labels[i] === c);
+                if(clusterPoints.length > 0) traces.push({x: clusterPoints.map(p=>p[0]), y: clusterPoints.map(p=>p[1]), mode:'markers', name:`Cluster ${c+1}`, marker:{color:colors[c%colors.length], size:12}});
+            }
+            const noisePoints = points.filter((_,i) => labels[i] === -1);
+            if(noisePoints.length > 0) traces.push({x: noisePoints.map(p=>p[0]), y: noisePoints.map(p=>p[1]), mode:'markers', name:'Bruit', marker:{color:'#9ca3af', size:10, symbol:'x'}});
+            
+            Plotly.newPlot('dbscanPlot', traces, {title:'DBSCAN Clustering (pages vs note)', xaxis:{title:'Pages'}, yaxis:{title:'Note'}, height:300});
+            document.getElementById('dbscanResult').innerHTML = `🔍 ${clusterId} clusters identifiés | ${noisePoints.length} points considérés comme bruit | ε=${eps}, minPts=${minPts}`;
+        } catch(e) { console.error(e); }
+    };
+    
+    // 6. ACP (Réduction dimensionnelle)
+    window.runPCA = async function() {
+        try {
+            const livresResp = await fetch('/api/livres');
+            const livres = await livresResp.json();
+            const livresAvecNotes = livres.filter(l => l.nb_avis > 0 && l.note_moyenne > 0);
+            if(livresAvecNotes.length < 4) { document.getElementById('pcaResult').innerHTML = '❌ Pas assez de données'; return; }
+            
+            // Variables: pages, année, nb_avis, note, exemplaires
+            const data = livresAvecNotes.map(l => [l.nb_pages, l.annee_publication, l.nb_avis, l.note_moyenne, l.exemplaires]);
+            
+            // Centrage-réduction
+            const n = data.length, p = data[0].length;
+            const means = [];
+            for(let j=0; j<p; j++) {
+                let sum=0; for(let i=0;i<n;i++) sum+=data[i][j];
+                means.push(sum/n);
+            }
+            const centered = data.map(row => row.map((val,j) => val - means[j]));
+            
+            // Matrice de covariance
+            const cov = Array(p).fill().map(() => Array(p).fill(0));
+            for(let i=0;i<n;i++) {
+                for(let j=0;j<p;j++) {
+                    for(let k=0;k<p;k++) {
+                        cov[j][k] += centered[i][j] * centered[i][k];
+                    }
+                }
+            }
+            for(let j=0;j<p;j++) for(let k=0;k<p;k++) cov[j][k] /= (n-1);
+            
+            // Calcul des valeurs propres (méthode simplifiée par puissance itérée)
+            function powerIteration(matrix, numIter=100) {
+                const p = matrix.length;
+                let vector = Array(p).fill(1).map(() => Math.random());
+                for(let iter=0; iter<numIter; iter++) {
+                    let newVec = Array(p).fill(0);
+                    for(let i=0;i<p;i++) for(let j=0;j<p;j++) newVec[i] += matrix[i][j] * vector[j];
+                    let norm = Math.sqrt(newVec.reduce((a,b)=>a+b*b,0));
+                    vector = newVec.map(v => v/norm);
+                }
+                let eigenvalue = 0;
+                for(let i=0;i<p;i++) for(let j=0;j<p;j++) eigenvalue += vector[i] * matrix[i][j] * vector[j];
+                return {vector, eigenvalue};
+            }
+            
+            // Extraction des 2 premières composantes
+            const comp1 = powerIteration(cov);
+            // Déflation
+            const covDeflated = cov.map(row => row.map((val,j) => val - comp1.eigenvalue * comp1.vector[j] * comp1.vector[j]));
+            const comp2 = powerIteration(covDeflated);
+            
+            // Projection
+            const projected = centered.map(row => [row.reduce((sum,val,j)=>sum+val*comp1.vector[j],0), row.reduce((sum,val,j)=>sum+val*comp2.vector[j],0)]);
+            
+            const variance1 = (comp1.eigenvalue / cov.reduce((s,row)=>s+row.reduce((a,b)=>a+b,0),0)) * 100;
+            const variance2 = (comp2.eigenvalue / cov.reduce((s,row)=>s+row.reduce((a,b)=>a+b,0),0)) * 100;
+            
+            const tracePoints = {
+                x: projected.map(p=>p[0]), y: projected.map(p=>p[1]),
+                mode: 'markers+text', type: 'scatter',
+                text: livresAvecNotes.map(l => l.titre.substring(0,20)),
+                textposition: 'top center',
+                marker: {color: livresAvecNotes.map(l => l.note_moyenne), colorscale: 'Viridis', size: 15, showscale: true, colorbar: {title: 'Note ★'}}
+            };
+            
+            Plotly.newPlot('pcaPlot', [tracePoints], {
+                title: 'ACP - Projection des livres (2D)',
+                xaxis: {title: `Composante Principale 1 (${variance1.toFixed(1)}% de variance)`},
+                yaxis: {title: `Composante Principale 2 (${variance2.toFixed(1)}% de variance)`},
+                height: 450
+            });
+            
+            document.getElementById('pcaResult').innerHTML = `
+                <strong>📐 Analyse en Composantes Principales (ACP)</strong><br>
+                📊 Variance expliquée: CP1 = ${variance1.toFixed(1)}%, CP2 = ${variance2.toFixed(1)}%<br>
+                📈 Total variance expliquée: ${(variance1+variance2).toFixed(1)}%<br>
+                🔍 Les livres proches dans ce graphique ont des caractéristiques similaires<br>
+                🎨 La couleur représente la note moyenne (plus clair = meilleure note)
+            `;
+        } catch(e) { console.error(e); document.getElementById('pcaResult').innerHTML = '❌ Erreur ACP: ' + e.message; }
+    };
+    
+    // K-MEANS
+    window.runKMeans = async function() {
+        let k = parseInt(document.getElementById('kValue').value);
+        const livresResp = await fetch('/api/livres');
+        const livres = await livresResp.json();
+        const livresAvecNotes = livres.filter(l => l.nb_avis > 0 && l.note_moyenne > 0);
+        if(livresAvecNotes.length < k) { document.getElementById('kmeansResult').innerHTML = 'Données insuffisantes'; return; }
+        
+        const points = livresAvecNotes.map(l => [l.nb_pages, l.note_moyenne]);
+        let centroids = points.slice(0,k).map(p=>[...p]);
+        let labels = new Array(points.length).fill(0);
+        
+        for(let iter=0;iter<50;iter++){
+            for(let i=0;i<points.length;i++){
+                let best=0, min=Infinity;
+                for(let c=0;c<k;c++){ let d=Math.hypot(points[i][0]-centroids[c][0], points[i][1]-centroids[c][1]); if(d<min){min=d; best=c;} }
+                labels[i]=best;
+            }
+            let newC = Array(k).fill().map(()=>[0,0]), counts=Array(k).fill(0);
+            for(let i=0;i<points.length;i++){ let c=labels[i]; newC[c][0]+=points[i][0]; newC[c][1]+=points[i][1]; counts[c]++; }
+            for(let c=0;c<k;c++) if(counts[c]){ newC[c][0]/=counts[c]; newC[c][1]/=counts[c]; }
+            centroids=newC;
+        }
+        
+        let traces = [];
+        let colors = ['#8B5E3C','#A0784C','#B89264','#D0A880','#E8BC9C','#FFD0B0'];
+        for(let c=0;c<k;c++){ let cluster = points.filter((_,i)=>labels[i]===c); traces.push({x:cluster.map(p=>p[0]), y:cluster.map(p=>p[1]), mode:'markers', name:`Cluster ${c+1}`, marker:{color:colors[c%colors.length], size:12}}); }
+        Plotly.newPlot('kmeansPlot', traces, {title:`K-means (k=${k})`, xaxis:{title:'Pages'}, yaxis:{title:'Note'}, height:400});
+        document.getElementById('kmeansResult').innerHTML = `✅ ${k} clusters identifiés`;
+    };
+    
+    // Autres fonctions
+    async function loadCatalogue() { try { const resp = await fetch('/api/livres'); displayBooks(await resp.json()); } catch(e) { console.error(e); } }
+    function displayBooks(livres) {
+        const container = document.getElementById('catalogueContainer');
+        if(!livres.length){ container.innerHTML='<div class="text-center py-5">Aucun livre. Cliquez sur "Ajouter un livre" !</div>'; return; }
+        container.innerHTML = livres.map(book => `<div class="col-md-6 col-lg-4"><div class="card book-card h-100"><div class="card-body"><div class="d-flex justify-content-between align-items-start mb-2"><h5 class="card-title fw-bold mb-0">${escapeHtml(book.titre)}</h5><span class="badge ${book.statut==='disponible'?'bg-success':'bg-warning'}">${book.statut}</span></div><h6 class="card-subtitle mb-2 text-muted">${escapeHtml(book.auteur)}</h6><p class="small text-muted">${book.genre} • ${book.annee_publication} • ${book.nb_pages} pages</p><div class="rating-stars mb-2">${getStars(book.note_moyenne)} <span class="small">(${book.nb_avis||0} avis)</span></div><div class="d-flex justify-content-between align-items-center mt-2"><span class="badge bg-secondary">📚 ${book.exemplaires_disponibles}/${book.exemplaires}</span><div><button class="btn btn-sm btn-outline-warning me-1" onclick="openAvisModal(${book.id},'${escapeHtml(book.titre)}')"><i class="bi bi-star"></i></button><button class="btn btn-sm btn-outline-primary" onclick="openPrefModal('Lecteur_${Date.now()}')"><i class="bi bi-heart"></i></button></div></div></div></div></div>`).join('');
+    }
+    function getStars(note) { const full=Math.floor(note), half=note%1>=0.5; let stars=''; for(let i=0;i<full;i++) stars+='<i class="bi bi-star-fill"></i>'; if(half) stars+='<i class="bi bi-star-half"></i>'; for(let i=stars.length/2;i<5;i++) stars+='<i class="bi bi-star"></i>'; return stars; }
+    function escapeHtml(str){ if(!str) return ''; return str.replace(/[&<>]/g, m=>{if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+    window.searchBooks = async function() { const q=document.getElementById('searchInput').value, g=document.getElementById('genreFilter').value; let url='/api/recherche?'; if(q) url+=`q=${encodeURIComponent(q)}&`; if(g!=='all') url+=`genre=${encodeURIComponent(g)}`; displayBooks(await (await fetch(url)).json()); };
+    window.openAvisModal = function(id,titre){ document.getElementById('avisLivreId').value=id; document.getElementById('avisLivreTitre').value=titre; new bootstrap.Modal(document.getElementById('avisModal')).show(); };
+    window.openPrefModal = function(u){ document.getElementById('prefUtilisateur').value=u; new bootstrap.Modal(document.getElementById('preferencesModal')).show(); };
+    async function loadStats() {
+        const resp=await fetch('/api/stats/bibliotheque'), stats=await resp.json();
+        const genresPref=Object.keys(stats.genres_preferes||{}), prefCounts=Object.values(stats.genres_preferes||{});
+        if(genresPref.length) Plotly.newPlot('genresPrefBar', [{x:genresPref, y:prefCounts, type:'bar', marker:{color:'#5D3A1A'}}], {height:400});
+        else document.getElementById('genresPrefBar').innerHTML='<p class="text-muted text-center pt-5">Aucune préférence</p>';
+        const genres=Object.keys(stats.par_genre||{});
+        document.getElementById('statsDetailsContainer').innerHTML = `<table class="table table-striped"><thead><tr><th>Genre</th><th>Nombre</th><th>%</th></tr></thead><tbody>${genres.map(g=>`<tr><td>${g}</td><td>${stats.par_genre[g]}</td><td>${((stats.par_genre[g]/stats.total_livres)*100).toFixed(1)}%</td></tr>`).join('')}</tbody></table>`;
+    }
+    window.getRecommendations = async function() {
+        const u=document.getElementById('recommandationUser').value;
+        if(!u){ document.getElementById('recommendationsResult').innerHTML='<div class="alert alert-warning">Entrez un nom</div>'; return; }
+        const resp=await fetch(`/api/recommandations/${encodeURIComponent(u)}`), data=await resp.json();
+        if(!data.recommendations?.length) document.getElementById('recommendationsResult').innerHTML='<div class="alert alert-info">Aucune recommandation</div>';
+        else document.getElementById('recommendationsResult').innerHTML = `<ul class="list-unstyled">${data.recommendations.map(rec=>`<li class="mb-3 p-2 border rounded"><strong>${escapeHtml(rec.livre.titre)}</strong> - ${escapeHtml(rec.livre.auteur)}<br><small>🎯 ${rec.raison}</small></li>`).join('')}</ul>`;
+    };
+    window.initDemoData = async function(){ if(confirm('Charger données démo ?')){ await fetch('/api/demo/init',{method:'POST'}); alert('Données chargées !'); location.reload(); } };
+    window.resetAllData = async function(){ if(confirm('⚠️ Réinitialiser ?')){ await fetch('/api/reset',{method:'POST'}); alert('Réinitialisé'); location.reload(); } };
+    
+    // Formulaires
+    document.getElementById('livreFormModal').addEventListener('submit', async (e) => { e.preventDefault(); const livre={titre:document.getElementById('titreModal').value, auteur:document.getElementById('auteurModal').value, genre:document.getElementById('genreModal').value, annee_publication:parseInt(document.getElementById('anneeModal').value), nb_pages:parseInt(document.getElementById('pagesModal').value), editeur:document.getElementById('editeurModal').value, isbn:document.getElementById('isbnModal').value, exemplaires:parseInt(document.getElementById('exemplairesModal').value), resume:document.getElementById('resumeModal').value, statut:'disponible'}; const resp=await fetch('/api/livres',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(livre)}); if(resp.ok){ bootstrap.Modal.getInstance(document.getElementById('livreModal')).hide(); document.getElementById('livreFormModal').reset(); loadCatalogue(); loadDashboard(); loadStats(); loadAccueilData(); alert('Livre ajouté !'); } });
+    document.getElementById('avisForm').addEventListener('submit', async (e) => { e.preventDefault(); const avis={livre_id:parseInt(document.getElementById('avisLivreId').value), livre_titre:document.getElementById('avisLivreTitre').value, utilisateur:document.getElementById('avisUtilisateur').value||'Anonyme', note:parseFloat(document.getElementById('avisNote').value), commentaire:document.getElementById('avisCommentaire').value}; const resp=await fetch('/api/avis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(avis)}); if(resp.ok){ bootstrap.Modal.getInstance(document.getElementById('avisModal')).hide(); document.getElementById('avisForm').reset(); loadAccueilData(); loadDashboard(); loadStats(); alert('Avis publié !'); } });
+    document.getElementById('preferencesForm').addEventListener('submit', async (e) => { e.preventDefault(); const pref={utilisateur:document.getElementById('prefUtilisateur').value, genre_prefere:document.getElementById('prefGenre').value, auteur_prefere:document.getElementById('prefAuteur').value, livres_aimes:[]}; const resp=await fetch('/api/preferences',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pref)}); if(resp.ok){ bootstrap.Modal.getInstance(document.getElementById('preferencesModal')).hide(); alert('Préférences enregistrées !'); } });
+    
+    window.addEventListener('load', () => { showAccueil(); });
+</script>
+</body>
+</html>
